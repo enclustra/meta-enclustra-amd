@@ -26,6 +26,10 @@ Supported boot modes:
 
 Refer to the official yocto documentation for the [build host preparation](https://docs.yoctoproject.org/singleindex.html#preparing-the-build-host) and the [system requirements](https://docs.yoctoproject.org/scarthgap/ref-manual/system-requirements.html#system-requirements).
 
+The reference design build was tested on the following operating systems:
+
+* Ubuntu 22.04
+
 Additional required packages:
 
 1. The [repo tool](https://gerrit.googlesource.com/git-repo/) is used to gather all required meta layers and repositories. Follow the [install instructions](https://gerrit.googlesource.com/git-repo/#install) to install it.
@@ -50,7 +54,7 @@ repo sync
 
 2. Clone this repository in the same workspace:
 ```bash
-git clone <url-of-this-repository> meta-enclustra-configs
+git clone https://github.com/enclustra/meta-enclustra-amd.git -b "versal/xlnx-2026.1"
 ```
 
 The expected workspace folder structure is given below (only the relevant folders are listed):
@@ -61,6 +65,7 @@ The expected workspace folder structure is given below (only the relevant folder
 │   ├── meta-enclustra-baseboard
 │   ├── meta-enclustra-module
 │   ├── meta-enclustra-refdes
+│   ├── meta-enclustra-lab
 │   ├── README.md
 │   └── README_XVE70.md
 ├── sources
@@ -96,7 +101,7 @@ tail conf/bblayers.conf
     "
 ```
 
-5. Generate the system device tree (SDT) from the XSA exported from Vivado. The XSA can be obtained from the respective reference design repository, or exported from your own Vivado project (**File -> Export -> Export Hardware**, including the bitstream/device image).
+5. Generate the system device tree (SDT) from the XSA exported from Vivado.
 
 ```bash
 sdtgen -xsa <path-to-xsa> -dir <sdt-output-dir>
@@ -135,33 +140,40 @@ gen-machineconf parse-sdt \
     -D
 ```
 
-> **_NOTE:_** **The following warning can be ignored**:
-`[WARNING] A machine refdes-xve70-pe5 was found in /ws/meta-enclustra-configs/meta-enclustra-baseboard/conf/machine/refdes-xve70-pe5.conf, this may conflict with the machine you specified.  It is recommended to use a different name for your machine.`
-
-The `gen-machineconf` command sets the newly generated **MACHINE** in `conf/local.conf`:
+The `gen-machineconf` command prints the newly generated **MACHINE**:
 ```bash
-tail conf/local.conf
+# Use the newly generated MACHINE
 MACHINE = "xve70-pe5-sdt"
 ```
 
-7. Build the image:
+7. Add the generated MACHINE to `conf/local.conf`:
+```bash
+# Skip warning messages
+SKIP_META_XILINX_STANDALONE_SANITY_CHECK = "1"
+SKIP_META_XILINX_STANDALONE_SDT_SANITY_CHECK = "1"
+SKIP_META_VIRT_SANITY_CHECK = "1"
+SKIP_META_TPM_SANITY_CHECK = "1"
+SKIP_META_XILINX_MALI400_SANITY_CHECK = "1"
+SKIP_META_XILINX_MALIG78AE_SANITY_CHECK = "1"
+
+# Use Zephyr SDK toolchain to build application for cortex-r and microblaze-v
+# processor.
+ZEPHYR_TOOLCHAIN_VARIANT = "zephyr"
+
+# Disable Fortran support - no ROS packages in our configuration
+# require it and gfortran is not available on all build hosts.
+# This must be in local.conf (not distro conf) because HOSTTOOLS
+# is global across all multiconfigs.
+ROS_WORLD_SKIP_GROUPS:append = " fortran"
+MACHINE = "xve70-pe5-sdt"
+```
+
+8. Build the image:
 ```bash
 bitbake edf-linux-disk-image
 ```
 
 > **_NOTE:_** **The same `edf-linux-disk-image` is used for all Versal Gen 2 builds. The Enclustra layers add the XVE70 specific packages, the device tree files and the U-Boot script that loads the PL configuration (`pld.pdi`).**
-
-### Accelerate Build
-
-To reuse the downloaded files and built packages for further builds, the **DL_DIR** and **SSTATE_DIR** variables can be set to a local directory. If this project is built for the first time, these directories must be created manually before the build is started. If the variables are not set, the default directories in the build directory are used.
-
-For example:
-
-```bash
-export SSTATE_DIR="${HOME}/yocto-cache/aarch64-scarthgap/sstate-cache"
-export DL_DIR="${HOME}/yocto-cache/aarch64-scarthgap/downloads"
-export BB_ENV_PASSTHROUGH_ADDITIONS="DL_DIR SSTATE_DIR"
-```
 
 ## Deployment
 
@@ -170,8 +182,8 @@ The OpenEmbedded Image Creator (wic) creates a partitioned image file for the SD
 The SD card has three partitions:
 
 1. Boot partition (`boot.bin`, `boot.scr`, `pld.pdi`)
-2. Root file system partition
-3. Additional storage partition
+2. Additional storage partition
+3. Root file system partition
 
 ### Creating a Bootable SD Card
 
@@ -187,7 +199,7 @@ or alternatively:
 sudo dd if=edf-linux-disk-image-xve70-pe5-sdt.rootfs.wic of=<device> bs=4M && sync
 ```
 
-Note that the device of the SD card (\<device\>) needs to be replaced with the SD card device on your host (e.g. /dev/sdd). Double check the device name, all data on it will be overwritten.
+Note that the device of the SD card (\<device\>) needs to be replaced with the SD card device on your host (e.g. /dev/sdd). Double check the device name, all data on it will be overwritten. The use of `dd` command is not advised because of the size of the image.
 
 Boot from the SD card as described in the respective reference design documentation (Section **"Booting from the SD Card"**).
 
