@@ -1,12 +1,18 @@
 FILESEXTRAPATHS:prepend:zynqmp-generic := "${THISDIR}/files/zynqmp:${SYSCONFIG_PATH}:"
 FILESEXTRAPATHS:prepend:zynq-generic := "${THISDIR}/files/zynq:${SYSCONFIG_PATH}:"
+FILESEXTRAPATHS:prepend:xve70-module := "${THISDIR}/files/versal:"
 
-SRC_URI:append = " file://system-user.dtsi"
+# Zynq/ZynqMP: petalinux style system-user.dtsi
+SRC_URI:append:zynqmp-generic = " file://system-user.dtsi"
+SRC_URI:append:zynq-generic = " file://system-user.dtsi"
 SRC_URI:append:pe1-generic = " file://enclustra_mercury_pe1.dtsi"
 SRC_URI:append:pe3-generic = " file://enclustra_mercury_pe3.dtsi"
 SRC_URI:append:pe5-generic = " file://enclustra_andromeda_pe5.dtsi"
 SRC_URI:append:st1-generic = " file://enclustra_mercury_st1.dtsi"
 SRC_URI:append:st3-generic = " file://enclustra_mars_st3.dtsi"
+
+# Versal (SDT flow): baseboard dtsi is #included into the system device tree
+EXTRA_DT_INCLUDE_FILES:append:pe5-generic:xve70-module:linux = " enclustra_andromeda_pe5.dtsi"
 
 ## fix DT flags for petalinux tool
 ## (required with explicit override ONLY!)
@@ -79,7 +85,7 @@ do_configure:append:pe1-generic() {
 do_configure:append:pe3-generic() {
     echo "#include \"enclustra_mercury_pe3.dtsi\"" >> ../system-user.dtsi
 }
-do_configure:append:pe5-generic() {
+do_configure:append:pe5-generic:zynqmp-generic() {
     echo "#include \"enclustra_andromeda_pe5.dtsi\"" >> ../system-user.dtsi
 }
 do_configure:append:st1-generic() {
@@ -89,15 +95,16 @@ do_configure:append:st3-generic() {
     echo "#include \"enclustra_mars_st3.dtsi\"" >> ../system-user.dtsi
 }
 
-## bootargs
+## bootargs (Zynq/ZynqMP only; Versal bootargs come from the module dtsi)
 # depending on the boot mode, the u-boot script adds additional variables, e.g. for the root node
 devicetree_do_compile:prepend() {
-    bootargs = d.getVar('DEFAULT_BOOTARGS')
-    os.system(f"sed -ie '\\|bootargs =|s|.*|             bootargs = \"{bootargs}\";|' device-tree/system-top.dts")
+    if 'versal-2ve-2vm' not in (d.getVar('OVERRIDES') or '').split(':'):
+        bootargs = d.getVar('DEFAULT_BOOTARGS')
+        os.system(f"sed -ie '\\|bootargs =|s|.*|             bootargs = \"{bootargs}\";|' device-tree/system-top.dts")
 
-    os.system("sed -rie 's@(/include/.*)@// \1@' ../system-user.dtsi")
+        os.system("sed -rie 's@(/include/.*)@// \1@' ../system-user.dtsi")
 
-    f = open('device-tree/system-top.dts', 'a')
-    f.write('#include "system-user.dtsi"')
-    f.close()
+        f = open('device-tree/system-top.dts', 'a')
+        f.write('#include "system-user.dtsi"')
+        f.close()
 }

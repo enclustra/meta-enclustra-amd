@@ -30,3 +30,5 @@ SRC_URI:append:zx5-module = " file://zynq_enclustra_nand_overlay.dts"
 EXTRA_DT_FILES:append:zx1-module = " zynq_enclustra_nand_overlay.dts"
 EXTRA_DT_FILES:append:zx3-module = " zynq_enclustra_nand_overlay.dts"
 EXTRA_DT_FILES:append:zx5-module = " zynq_enclustra_nand_overlay.dts"
+
+EXTRA_DT_INCLUDE_FILES:append:xve70-module:linux = " versal_enclustra_andromeda_xve70.dtsi"
