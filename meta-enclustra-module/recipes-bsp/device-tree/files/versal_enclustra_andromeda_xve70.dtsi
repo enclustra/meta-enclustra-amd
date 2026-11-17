@@ -1,0 +1,52 @@
+/ {
+    chosen {
+        stdout-path = "serial0:115200n8";
+        bootargs = "earlycon console=ttyAMA0,115200 clk_ignore_unused";
+    };
+
+};
+
+&serial0 {
+    status = "okay";
+};
+
+&ospi {
+    status = "okay";
+
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    flash@0 {
+        reg = <0>;
+        compatible = "jedec,spi-nor";
+
+        cdns,read-delay = <0>;
+        cdns,tshsl-ns = <0>;
+        cdns,tsd2d-ns = <0>;
+        cdns,tchsh-ns = <1>;
+        cdns,tslch-ns = <1>;
+
+        spi-max-frequency = <200000000>;
+
+        spi-tx-bus-width = <8>;
+        spi-rx-bus-width = <8>;
+
+        no-wp;
+    };
+};
+
+&ufshc {
+    status = "disabled";
+};
+
+&smmu {
+    status = "disabled";
+};
+
+&gpu {
+    status = "disabled";
+};
+
+&rtc {
+    status = "disabled";
+};
