@@ -1,0 +1,127 @@
+&i2c0 {
+
+    i2c_mux@74 {
+        compatible = "nxp,pca9547";
+        reg = <0x74>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        i2c_mux@0 {
+            reg = <0>;
+
+            sysmon: lm96080@2f {
+                compatible = "lm80";
+                reg = <0x2f>;
+            };
+
+            ioexpander0: ioexpander0@20 {
+                status = "disabled";
+                compatible = "nxp,pcal6416";
+                reg = <0x20>;
+                gpio-controller;
+                #gpio-cells = <2>;
+            };
+
+            ioexpander1: ioexpander1@21 {
+                status = "disabled";
+                compatible = "nxp,pcal6416";
+                reg = <0x21>;
+                gpio-controller;
+                #gpio-cells = <2>;
+            };
+
+            at24: at24@56 {
+                compatible = "atmel,24c32";
+                reg = <0x56>;
+                pagesize = <32>;
+            };
+
+            fan_controller: fan_controller@4c {
+                compatible = "national,lm96163";
+                reg = <0x4c>;
+            };
+
+            buck_converter0: irps5401@4e {
+                compatible = "infineon,irps5401";
+                reg = <0x4e>;
+            };
+
+            buck_converter1: irps5401@47 {
+                compatible = "infineon,irps5401";
+                reg = <0x47>;
+            };
+        };
+
+        i2c_mux@2 {
+            reg = <2>;
+
+            ioexpander2: ioexpander2@20 {
+                status = "disabled";
+                compatible = "nxp,pcal6416";
+                reg = <0x20>;
+                gpio-controller;
+                #gpio-cells = <2>;
+            };
+        };
+    };
+};
+
+&i2c1 {
+
+    i2c_mux@75 {
+        compatible = "nxp,pca9547";
+        reg = <0x75>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+    };
+};
+
+&sdhci0 {
+    status = "okay";
+    wp-inverted;
+};
+
+&sdhci1 {
+    status = "disabled";
+};
+
+&usb1 {
+    status = "okay";
+};
+
+&dwc3_1 {
+    status = "okay";
+    dr_mode = "host";
+    maximum-speed = "high-speed";
+};
+
+&usb_mmi {
+    status = "okay";
+};
+
+&mmi_dwc3 {
+    status = "okay";
+    dr_mode = "host";
+    maximum-speed = "super-speed";
+};
+
+&mdb_pcie0 {
+    status = "okay";
+};
+
+&mmi_dc {
+    status = "okay";
+};
+
+&mmi_dptx {
+    status = "okay";
+};
+
+&dwc3_0 {
+    status = "disabled";
+};
+
+&mdb_pcie1 {
+    status = "disabled";
+};
+
