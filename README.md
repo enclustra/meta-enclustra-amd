@@ -22,6 +22,7 @@ This repository contains yocto layers to generate Linux reference designs for th
 * [Enclustra Andromeda XZU65 product series](https://www.enclustra.com/en/products/system-on-chip-modules/andromeda-xzu65/)
 * [Enclustra Andromeda XZU80 product series](https://www.enclustra.com/en/products/system-on-chip-modules/andromeda-xzu80/)
 * [Enclustra Andromeda XZU90 product series](https://www.enclustra.com/en/products/system-on-chip-modules/andromeda-xzu90/)
+* [Enclustra Andromeda XVE70 product series](https://www.enclustra.com/en/products/system-on-chip-modules/amd-versal-xve-70-ai/)
 ### Mercury
 * [Enclustra Mercury+ XU1 product series](https://www.enclustra.com/en/products/system-on-chip-modules/mercury-xu1/)
 * [Enclustra Mercury XU5 product series](https://www.enclustra.com/en/products/system-on-chip-modules/mercury-xu5/)
@@ -37,11 +38,14 @@ This repository contains yocto layers to generate Linux reference designs for th
 * [Enclustra Mars ZX2 product series](https://www.enclustra.com/en/products/system-on-chip-modules/mars-zx2/)
 * [Enclustra Mars ZX3 product series](https://www.enclustra.com/en/products/system-on-chip-modules/mars-zx3/)
 
+### Zynq and Zynq MPSoC based devices
 The reference design is based on [meta-xilinx](https://github.com/Xilinx/meta-xilinx) and [meta-petalinux](https://github.com/Xilinx/meta-petalinux) release 2024.2, which uses the following versions:
 
 * Yocto: scarthgap
 * U-Boot: 2024.01
 * Linux kernel: 6.6.0
+
+> Note: XVE70 is based on AMD Embedded Development Framework (EDF), for details on how to build the reference design go to [XVE70 build guidelines](README_XVE70.md). If you desire to build any other image, please follow this document.
 
 ## FPGA Reference Designs for AMD Vivado
 
