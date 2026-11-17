@@ -2,6 +2,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 FILESEXTRAPATHS:prepend:zynqmp-generic := "${THISDIR}/${PN}/zynqmp:"
 FILESEXTRAPATHS:prepend:zynq-generic := "${THISDIR}/${PN}/zynq:"
+FILESEXTRAPATHS:prepend:xve70-module := "${THISDIR}/${PN}/versal:"
 
 ENCLUSTRA_BOOTMODE := "sd"
 ENCLUSTRA_BOOTMODE:enclustra-qspi := "qspi"
@@ -9,12 +10,18 @@ ENCLUSTRA_BOOTMODE:enclustra-emmc := "emmc"
 
 FILESEXTRAPATHS:prepend:zynqmp-generic := "${THISDIR}/${PN}/zynqmp/${ENCLUSTRA_BOOTMODE}:"
 FILESEXTRAPATHS:prepend:zynq-generic := "${THISDIR}/${PN}/zynq/${ENCLUSTRA_BOOTMODE}:"
+FILESEXTRAPATHS:prepend:xve70-module := "${THISDIR}/${PN}/versal/${ENCLUSTRA_BOOTMODE}:"
 
-SRC_URI:append = " file://0001-rtc-zynqmp-Ensure-correct-RTC-calibration.patch"
-SRC_URI:append = " file://0010-atsha204a-read-from-otp.patch"
-SRC_URI:append = " file://0011-atsha204a-fixes.patch"
-SRC_URI:append = " file://0020-hwmon-add-ir35215.patch"
-SRC_URI:append = " file://0030-tpm-add-st33ktpm.patch"
+# Enclustra patches for Zynq/ZynqMP (not applicable to Versal)
+ENCLUSTRA_COMMON_KERNEL_SRC = " \
+	file://0001-rtc-zynqmp-Ensure-correct-RTC-calibration.patch \
+	file://0010-atsha204a-read-from-otp.patch \
+	file://0011-atsha204a-fixes.patch \
+	file://0020-hwmon-add-ir35215.patch \
+	file://0030-tpm-add-st33ktpm.patch \
+"
+SRC_URI:append:zynqmp-generic = "${ENCLUSTRA_COMMON_KERNEL_SRC}"
+SRC_URI:append:zynq-generic = "${ENCLUSTRA_COMMON_KERNEL_SRC}"
 
 ## (debugging) mark recipe as development version
 #DEFAULT_PREFERENCE = "-1"
@@ -45,4 +52,4 @@ kernel_do_deploy:append:enclustra-qspi() {
 }
 
 ## excludes this kernel explicitely from other MACHINE build targets
-COMPATIBLE_MACHINE = "(zynq-generic|zynqmp-generic)"
+COMPATIBLE_MACHINE = "(zynq-generic|zynqmp-generic|xve70-module)"
